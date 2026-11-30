@@ -38,9 +38,10 @@ export interface LandingCopy {
   reviews: {
     heading: string; from: (avg: string, n: number) => string;
     emptyHeading: string; emptyBody: string; emptyCta: string;
+    stats: { ads: string; products: string; picks: string; days: string; note: string };
   };
   trusted: { customers: string; sources: string; disclaimer: string; items: { name: string; desc: string }[] };
-  pricing: { heading: string; sub: string; popular: string; plans: Plan[] };
+  pricing: { heading: string; sub: string; popular: string; plans: Plan[]; secure: string[] };
   partner: { heading: string; body: [string, string, string, string, string]; cta: string };
   faqHeading: string;
   faq: [string, string][];
@@ -61,7 +62,7 @@ const EN: LandingCopy = {
   switchTo: { label: "FR", href: "/fr", title: "Version française" },
   defaultMarket: "US",
   locale: "en-US",
-  nav: { picks: "Today's picks", features: "Features", calculator: "Profit calculator", pricing: "Pricing", signIn: "Sign in", start: "Start free" },
+  nav: { picks: "Today's picks", features: "Features", calculator: "Profit calculator", pricing: "Pricing", signIn: "Sign in", start: "Start free trial" },
   hero: {
     badge: "New winners every morning · US · UK · France",
     h1a: "Stop guessing.",
@@ -69,7 +70,7 @@ const EN: LandingCopy = {
     sub: "Every night we scan thousands of Facebook and TikTok ads. Every morning you get the 5–10 products advertisers are scaling — scored, with the proof.",
     cta: "Start 7-day free trial",
     secondary: "See today's picks",
-    checks: ["No credit card", "Sign up with Google in 10 s", "Cancel anytime"],
+    checks: ["No credit card", "Sign up with Google in 10 seconds", "Cancel anytime"],
   },
   steps: [
     { title: "We scan", desc: "Facebook Ad Library + TikTok, every night, per country." },
@@ -91,10 +92,10 @@ const EN: LandingCopy = {
   },
   examples: {
     angles: [["Problem → solution", "“I wasted $200 before finding this”"], ["Before / after", "“Watch what happens in 10 seconds”"], ["Gift idea", "“The gift she didn't know she needed”"]],
-    trend: "▲ Rising · +140% in 90 days (example)",
+    trend: "▲ Rising · searches up over 90 days",
     profit: [["Profit / order", "$9.40"], ["Break-even ROAS", "1.6×"], ["Max CPA", "$21.80"], ["Margin", "62%"]],
     report: ["Demand & trend", "Competitors & prices", "Target customer", "Risks & red flags", "Verdict: test it"],
-    compare: ["Product A", "Product B", "Product C"],
+    compare: ["Desk lamp", "Pet brush", "Neck fan"],
     labels: { radar: "Example score radar", angles: "Example ad angles", trend: "Example search trend", profit: "Example profit numbers", report: "Example research report", compare: "Example comparison" },
   },
   score: {
@@ -128,9 +129,10 @@ const EN: LandingCopy = {
   reviews: {
     heading: "What dropshippers say",
     from: (avg, n) => `${avg} / 5 from ${n} review${n === 1 ? "" : "s"}`,
-    emptyHeading: "Be one of our first reviewers",
-    emptyBody: "ProductSpy Pro is new, so you won't find a wall of testimonials here yet — and we won't invent one. Try it free for 7 days, test a pick or two, and tell us honestly how it went. Early users help shape what we build next.",
-    emptyCta: "Join early access",
+    emptyHeading: "The scan so far, in real numbers",
+    emptyBody: "ProductSpy Pro launched in October 2026. Rather than invent testimonials, here is what the nightly scan has done since — live from our database.",
+    emptyCta: "Start 7-day free trial",
+    stats: { ads: "ads analysed", products: "products tracked", picks: "picks published", days: "mornings in a row", note: "Updated every 10 minutes." },
   },
   trusted: {
     customers: "Trusted by dropshippers and stores like",
@@ -143,11 +145,11 @@ const EN: LandingCopy = {
     ],
   },
   pricing: {
-    heading: "Less than one failed product test",
+    heading: "Costs less than one failed product test",
     sub: "Every account starts with 7 days of Pro, free. No card. Cancel anytime.",
     popular: "MOST POPULAR",
     plans: [
-      { name: "Free", price: "$0", per: "", desc: "After your trial", cta: "Start free", highlight: false,
+      { name: "Free", price: "$0", per: "", desc: "Free forever", cta: "Start free trial", highlight: false,
         features: ["Top 3 winners a day", "1 market", "Score + reasons", "Watchlist (10)"] },
       { name: "Starter", price: "$19.99", per: "/mo", desc: "For one store", cta: "Start with Starter", highlight: false,
         features: ["All 5–10 winners daily", "1 market", "Ads & video proof", "3–5 ad angles + customer avatar", "5 AI reports a day", "7-day archive"] },
@@ -156,6 +158,7 @@ const EN: LandingCopy = {
       { name: "Agency", price: "$199", per: "/mo", desc: "For teams & coaches", cta: "Contact us", highlight: false, contact: true,
         features: ["Everything in Pro", "Every new market", "100 AI reports a day", "90-day archive", "Dedicated support"] },
     ],
+    secure: ["Secure checkout with Stripe or PayPal", "Cancel in one click", "Paid months aren't refunded — you keep access to the end of the month"],
   },
   partner: { heading: "Dropshipping coach or community?", body: ["Earn ", "30% for 12 months", " on every student. They get ", "25% off", " their first month."], cta: "Become a partner" },
   faqHeading: "Questions",
@@ -165,9 +168,10 @@ const EN: LandingCopy = {
     ["Where does the data come from?", "The public Facebook Ad Library, TikTok and Google Trends — the same places pros check by hand, scanned for you every night."],
     ["Which countries?", "United States, United Kingdom and France today. Germany, Canada, Australia and the Gulf are next."],
     ["Can I cancel anytime?", "Yes, in one click from your billing page. You keep access until the end of the month you paid for."],
+    ["Do you offer refunds?", "The 7-day Pro trial is free and needs no card, so you can try everything before paying. Because of that, paid months aren't refunded. If you cancel, you keep access until the end of the month you paid for."],
     ["I'm a dropshipping coach. Can I partner?", "Yes. You earn 30% of every payment for 12 months, and your students get 25% off their first month."],
   ],
-  final: { heading: "Tomorrow morning, your first winners.", sub: "7 days of Pro free. No card. Takes 10 seconds.", cta: "Start free" },
+  final: { heading: "Tomorrow morning, your first winners.", sub: "7 days of Pro free. No card. Takes 10 seconds.", cta: "Start 7-day free trial" },
   live: {
     today: "Today's winners", market: "Market",
     waking: "The live list is waking up — try again in a few seconds.",
@@ -196,7 +200,7 @@ const FR: LandingCopy = {
     sub: "Chaque nuit, on analyse des milliers de pubs Facebook et TikTok. Chaque matin, tu reçois les 5 à 10 produits que les annonceurs sont en train de scaler — notés, avec les preuves.",
     cta: "Essai gratuit de 7 jours",
     secondary: "Voir les produits du jour",
-    checks: ["Sans carte bancaire", "Inscription Google en 10 s", "Sans engagement"],
+    checks: ["Sans carte bancaire", "Inscription Google en 10 secondes", "Sans engagement"],
   },
   steps: [
     { title: "On analyse", desc: "La Bibliothèque publicitaire Facebook + TikTok, chaque nuit, pays par pays." },
@@ -218,10 +222,10 @@ const FR: LandingCopy = {
   },
   examples: {
     angles: [["Problème → solution", "« J'ai perdu 200 € avant de trouver ça »"], ["Avant / après", "« Regarde ce qui se passe en 10 secondes »"], ["Idée cadeau", "« Le cadeau dont elle ne savait pas avoir besoin »"]],
-    trend: "▲ En hausse · +140 % en 90 jours (exemple)",
+    trend: "▲ En hausse · recherches en hausse sur 90 jours",
     profit: [["Bénéfice / commande", "9,40 $"], ["ROAS d'équilibre", "1,6×"], ["CPA max", "21,80 $"], ["Marge", "62 %"]],
     report: ["Demande & tendance", "Concurrents & prix", "Client cible", "Risques & signaux d'alerte", "Verdict : à tester"],
-    compare: ["Produit A", "Produit B", "Produit C"],
+    compare: ["Lampe de bureau", "Brosse animaux", "Ventilateur cou"],
     labels: { radar: "Exemple de radar de note", angles: "Exemples d'angles pub", trend: "Exemple de tendance de recherche", profit: "Exemple de chiffres de marge", report: "Exemple de rapport d'analyse", compare: "Exemple de comparaison" },
   },
   score: {
@@ -254,9 +258,10 @@ const FR: LandingCopy = {
   reviews: {
     heading: "Ce qu'en disent les dropshippers",
     from: (avg, n) => `${avg.replace(".", ",")} / 5 sur ${n} avis`,
-    emptyHeading: "Sois parmi nos premiers avis",
-    emptyBody: "ProductSpy Pro est tout nouveau : tu ne trouveras pas encore de mur de témoignages ici — et on ne va pas en inventer. Essaie gratuitement pendant 7 jours, teste un ou deux produits, et dis-nous franchement comment ça s'est passé. Les premiers utilisateurs nous aident à décider de la suite.",
-    emptyCta: "Rejoindre l'accès anticipé",
+    emptyHeading: "L'analyse jusqu'ici, en vrais chiffres",
+    emptyBody: "ProductSpy Pro a été lancé en octobre 2026. Plutôt que d'inventer des témoignages, voici ce que l'analyse de chaque nuit a fait depuis — en direct depuis notre base de données.",
+    emptyCta: "Essai gratuit de 7 jours",
+    stats: { ads: "pubs analysées", products: "produits suivis", picks: "produits publiés", days: "matins d'affilée", note: "Mis à jour toutes les 10 minutes." },
   },
   trusted: {
     customers: "Ils nous font confiance",
@@ -273,7 +278,7 @@ const FR: LandingCopy = {
     sub: "Chaque compte commence avec 7 jours de Pro offerts. Sans carte. Sans engagement. Prix en dollars US.",
     popular: "LE PLUS CHOISI",
     plans: [
-      { name: "Free", price: "0 $", per: "", desc: "Après ton essai", cta: "Commencer gratuitement", highlight: false,
+      { name: "Free", price: "0 $", per: "", desc: "Gratuit pour toujours", cta: "Essai gratuit", highlight: false,
         features: ["Top 3 des gagnants par jour", "1 marché", "Note + raisons", "Liste de suivi (10)"] },
       { name: "Starter", price: "19,99 $", per: "/mois", desc: "Pour une boutique", cta: "Choisir Starter", highlight: false,
         features: ["Les 5 à 10 gagnants chaque jour", "1 marché", "Preuves pubs & vidéos", "3 à 5 angles pub + avatar client", "5 rapports IA par jour", "Archives 7 jours"] },
@@ -282,6 +287,7 @@ const FR: LandingCopy = {
       { name: "Agency", price: "199 $", per: "/mois", desc: "Pour les équipes & coachs", cta: "Nous contacter", highlight: false, contact: true,
         features: ["Tout Pro", "Chaque nouveau marché", "100 rapports IA par jour", "Archives 90 jours", "Support dédié"] },
     ],
+    secure: ["Paiement sécurisé par Stripe ou PayPal", "Résiliation en un clic", "Les mois payés ne sont pas remboursés — tu gardes l'accès jusqu'à la fin du mois"],
   },
   partner: { heading: "Coach dropshipping ou communauté ?", body: ["Gagne ", "30 % pendant 12 mois", " sur chaque élève. Ils ont ", "25 % de réduction", " sur leur premier mois."], cta: "Devenir partenaire" },
   faqHeading: "Questions fréquentes",
@@ -291,10 +297,11 @@ const FR: LandingCopy = {
     ["D'où viennent les données ?", "De la Bibliothèque publicitaire Facebook, de TikTok et de Google Trends — les mêmes sources que les pros vérifient à la main, analysées pour toi chaque nuit."],
     ["Quels pays ?", "La France, le Royaume-Uni et les États-Unis aujourd'hui. L'Allemagne, le Canada, l'Australie et le Golfe arrivent ensuite."],
     ["Puis-je résilier à tout moment ?", "Oui, en un clic depuis ta page de facturation. Tu gardes l'accès jusqu'à la fin du mois payé."],
+    ["Proposez-vous des remboursements ?", "L'essai Pro de 7 jours est gratuit et sans carte : tu peux tout tester avant de payer. C'est pourquoi les mois payés ne sont pas remboursés. Si tu résilies, tu gardes l'accès jusqu'à la fin du mois payé."],
     ["L'appli est-elle en français ?", "Cette page oui. Le tableau de bord est en anglais pour l'instant ; la version française arrive bientôt."],
     ["Je suis coach dropshipping. Puis-je devenir partenaire ?", "Oui. Tu gagnes 30 % de chaque paiement pendant 12 mois, et tes élèves ont 25 % de réduction sur leur premier mois."],
   ],
-  final: { heading: "Demain matin, tes premiers produits gagnants.", sub: "7 jours de Pro offerts. Sans carte. 10 secondes.", cta: "Commencer gratuitement" },
+  final: { heading: "Demain matin, tes premiers produits gagnants.", sub: "7 jours de Pro offerts. Sans carte. 10 secondes.", cta: "Essai gratuit de 7 jours" },
   live: {
     today: "Les gagnants du jour", market: "Marché",
     waking: "La liste se réveille — réessaie dans quelques secondes.",

@@ -15,7 +15,8 @@ export interface PreviewPick {
   stores?: number | null; days_running?: number | null;
   angle?: { angle: string; hook: string } | null;
 }
-export interface Preview { market: string; date: string | null; total: number; picks: PreviewPick[]; markets: string[] }
+export interface PublicStats { ads: number; products: number; picks: number; days: number }
+export interface Preview { market: string; date: string | null; total: number; picks: PreviewPick[]; markets: string[]; stats?: PublicStats | null }
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 const FLAG: Record<string, string> = { US: "🇺🇸", UK: "🇬🇧", GB: "🇬🇧", FR: "🇫🇷", DE: "🇩🇪", CA: "🇨🇦", AU: "🇦🇺", AE: "🇦🇪", SA: "🇸🇦" };
@@ -59,7 +60,7 @@ function LockedTile({ p, t }: { p: PreviewPick; t: LandingCopy }) {
   return (
     <Link href={`/signup${t.lang === "en" ? "" : `?lang=${t.lang}`}`} className="group relative block bg-zinc-900 border border-zinc-800 hover:border-violet-500/50 rounded-xl overflow-hidden transition-colors">
       <ProductVisual src={p.image_url} alt={t.live.pick(p.rank)} category={p.category} className="w-full aspect-square [&_img]:blur-md [&_img]:scale-110" />
-      <span className="absolute top-2 left-2 w-7 h-7 rounded-full bg-black/60 backdrop-blur text-white text-xs font-bold flex items-center justify-center">{p.rank}</span>
+      <span aria-label={t.live.pick(p.rank)} className="absolute top-2 left-2 w-7 h-7 rounded-full bg-black/60 backdrop-blur text-white text-xs font-bold flex items-center justify-center">{p.rank}</span>
       <span className={cn("absolute top-2 right-2 rounded-lg px-2 py-0.5 text-sm font-extrabold tabular-nums shadow", scoreTone(p.total))}>{p.total}</span>
       <TrendIcon trend={p.trend} labels={t.lang === "en" ? undefined : t.trend} className="absolute bottom-2 left-2 bg-black/60 backdrop-blur" />
       <span className="absolute inset-0 flex items-center justify-center">
@@ -102,7 +103,9 @@ export default function LivePicks({ initial, lang = "en" }: { initial: Preview |
 
   const markets = data?.markets?.length ? data.markets : ["US", "UK", "FR"];
   const [first, ...rest] = data?.market === market ? data.picks : [];
-  const hidden = Math.max(0, (data?.total ?? 0) - 1);
+  // Picks beyond the ones already on screen (#1 + up to 4 locked tiles).
+  const shown = first ? 1 + Math.min(4, rest.length) : 0;
+  const hidden = Math.max(0, (data?.total ?? 0) - shown);
 
   return (
     <div className="space-y-4">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, BarChart3, Brain, Calculator, Check, Clock, FileSearch, GitCompare, Handshake, Lightbulb,
+  ArrowRight, BarChart3, Brain, Calculator, Check, Clock, FileSearch, GitCompare, Handshake, Lightbulb, Lock,
   Radar as RadarIcon, ShieldCheck, Sparkles, TrendingUp, X, Zap,
 } from "lucide-react";
 import { ReviewsSection, TrustedBySection } from "@/components/landing/SocialProof";
@@ -262,7 +262,7 @@ export default function Landing({ lang, preview }: { lang: Lang; preview: Previe
         </div>
       </section>
 
-      <div data-track="reviews"><ReviewsSection lang={lang} /></div>
+      <div data-track="reviews"><ReviewsSection lang={lang} stats={preview?.stats ?? null} /></div>
 
       {/* Pricing */}
       <section id="pricing" data-track="pricing" className="max-w-6xl mx-auto px-4 sm:px-8 py-14 scroll-mt-20">
@@ -295,6 +295,13 @@ export default function Landing({ lang, preview }: { lang: Lang; preview: Previe
             </div>
           ))}
         </div>
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-zinc-500">
+          {t.pricing.secure.map((s, i) => (
+            <li key={s} className="inline-flex items-center gap-1.5">
+              {i === 0 ? <Lock size={12} className="text-emerald-400" /> : <Check size={12} className="text-emerald-400" />} {s}
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Coaches */}
@@ -319,7 +326,7 @@ export default function Landing({ lang, preview }: { lang: Lang; preview: Previe
           {t.faq.map(([q, a]) => (
             <details key={q} className="group bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 open:border-zinc-700">
               <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-white font-medium text-sm">
-                {q}<span className="text-zinc-500 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+                {q}<span aria-hidden className="text-zinc-500 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
               </summary>
               <p className="text-zinc-400 text-sm mt-2">{a}</p>
             </details>
