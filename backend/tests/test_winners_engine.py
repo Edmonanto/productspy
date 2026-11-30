@@ -914,3 +914,49 @@ async def test_verify_sends_the_ads_pictures_and_strict_rules(monkeypatch):
     assert seen["images"] == [(b"jpeg:imghttps://cdn.example/0.jpg", "image/jpeg")]
     assert '"picture": 1' in seen["prompt"] and '"picture": null' in seen["prompt"]
     assert "When in doubt, say false" in seen["prompt"] and "DIFFERENT item" in seen["prompt"]
+
+
+# ── freshness: stale products fall, collectors rotate ─────────────────────────
+def test_stale_product_loses_points():
+    now = datetime(2026, 11, 30, tzinfo=timezone.utc)
+
+    def vid(seen_days):
+        return AdRecord(platform="tiktok_organic", external_id="v1", market="US", advertiser_name="c",
+                        views=2_000_000, likes=90_000, comments=900, shares=4_000,
+                        started_at=now - timedelta(days=40), last_seen_at=now - timedelta(days=seen_days))
+
+    kw = dict(wow=8, problem=9, upsell=7, brandable=8, physical=True)
+    fresh = score(aggregate([vid(1)], now=now, **kw))
+    stale = score(aggregate([vid(25)], now=now, **kw))
+    assert aggregate([vid(25)], now=now).last_seen_days == 25
+    assert stale.total == fresh.total - 22           # 1.5 x (25 - 10), rounded
+    assert any("seen in our scans" in p["reason"] for p in stale.penalties)
+    assert not any("seen in our scans" in p["reason"] for p in fresh.penalties)
+    # capped
+    very = score(aggregate([vid(200)], now=now, **kw))
+    assert very.total == max(0, fresh.total - 30)
+
+
+def test_unknown_last_seen_is_not_penalised():
+    a = AdRecord(platform="tiktok_organic", external_id="v1", market="US", views=500_000)
+    r = score(aggregate([a], wow=7, physical=True))
+    assert not any("seen in our scans" in p["reason"] for p in r.penalties)
+
+
+def test_collectors_rotate_daily():
+    from datetime import date
+    from app.winners.collectors.apify import meta_urls, tiktok_tags
+    from app.winners.markets import get_market
+
+    us = get_market("US")
+    d1, d2 = date(2026, 12, 1), date(2026, 12, 2)
+    assert meta_urls(us, d1) != meta_urls(us, d2)
+    assert "start_date[min]=2026-11-17" in meta_urls(us, d1)[0]
+    assert "start_date" not in meta_urls(us, d1)[-1]
+    assert tiktok_tags(us, d1) != tiktok_tags(us, d2)
+    # every hashtag comes up within a couple of weeks
+    seen = set()
+    for i in range(14):
+        seen |= set(tiktok_tags(us, date(2026, 12, 1 + i)))
+    from app.winners.collectors.tiktok_organic import TAGS_BY_LANG
+    assert seen == set(TAGS_BY_LANG["en"])

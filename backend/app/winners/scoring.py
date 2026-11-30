@@ -99,6 +99,12 @@ EVERGREEN_DAYS = 180
 EVERGREEN_PENALTY = 12
 OLD_SINGLE_STORE_DAYS = 365
 OLD_SINGLE_STORE_PENALTY = 6
+# Nothing seen lately: none of the product's ads/videos turned up in our scans for
+# STALE_AFTER_DAYS. Its score was built on old evidence (lifetime views don't
+# fade), so it loses STALE_POINTS_PER_DAY per extra day, up to STALE_MAX_PENALTY.
+STALE_AFTER_DAYS = int(os.environ.get("STALE_AFTER_DAYS", "10"))
+STALE_POINTS_PER_DAY = float(os.environ.get("STALE_POINTS_PER_DAY", "1.5"))
+STALE_MAX_PENALTY = int(os.environ.get("STALE_MAX_PENALTY", "30"))
 # TikTok lifetime views across the product's videos -> demand points (of 3).
 VIEW_TIERS = [(10_000_000, 3), (3_000_000, 2.5), (1_000_000, 2), (300_000, 1.5), (100_000, 1), (30_000, 0.5)]
 WINNER_MIN_STORES = 2     # "winner" needs proof from 2+ stores (or 3+ creators); else "rising" at best
@@ -162,6 +168,8 @@ class Signals:
     seasonal: Optional[bool] = None
     physical: bool = True
     last_picked_days_ago: Optional[int] = None
+    # days since any of its ads/videos was last seen by a scan (None = unknown)
+    last_seen_days: Optional[int] = None
 
     @property
     def sources(self) -> list[str]:
@@ -248,6 +256,10 @@ def aggregate(ads: Iterable[AdRecord], now: Optional[datetime] = None, **product
             if hours <= 24 * 7:
                 vph.append(a.views / hours)
     s.views_per_hour = max(vph) if vph else None
+
+    seen = [d for d in (_days(now, a.last_seen_at) for a in ads) if d is not None]
+    if seen:
+        s.last_seen_days = min(seen)
 
     starts = [a.started_at for a in ads if a.started_at]
     if starts and s.first_seen_days is None:
@@ -579,6 +591,12 @@ def score(s: Signals, weights: Optional[dict[str, float]] = None) -> ScoreResult
             penalties.append({"points": -OLD_SINGLE_STORE_PENALTY, "reason":
                               f"Only 1 store, advertising it for {s.max_days_running} days — "
                               "one brand's established product, not yet copied by others"})
+    if s.last_seen_days is not None and s.last_seen_days > STALE_AFTER_DAYS:
+        pts = min(STALE_MAX_PENALTY, int(round(STALE_POINTS_PER_DAY * (s.last_seen_days - STALE_AFTER_DAYS))))
+        if pts:
+            penalties.append({"points": -pts, "reason":
+                              f"None of its ads or videos seen in our scans for {s.last_seen_days} days "
+                              "— the evidence is old, it may not be selling now"})
     total = max(0, total + sum(p["points"] for p in penalties))
 
     # Picked in the last few days: keep the list fresh, unless it is still

@@ -107,6 +107,7 @@ def row_to_ad(r: asyncpg.Record) -> AdRecord:
         budget_level=r["budget_level"], intent_comments=r["intent_comments"],
         sampled_comments=r["sampled_comments"],
         raw=json.loads(raw) if isinstance(raw, str) else (raw or {}),
+        last_seen_at=r.get("last_seen_at"),
     )
 
 
@@ -238,7 +239,7 @@ async def market_products_with_ads(market: str, window_days: int = 60) -> dict[s
         select product_id, platform, external_id, market, advertiser_name, advertiser_id,
                ad_text, landing_url, media_url, thumbnail_url, ad_url, started_at,
                is_active, variant_count, reach, views, likes, comments, shares, ctr,
-               budget_level, intent_comments, sampled_comments, raw
+               budget_level, intent_comments, sampled_comments, raw, last_seen_at
           from ad_creatives
          where market = $1 and product_id is not null
            and last_seen_at > now() - make_interval(days => $2)
