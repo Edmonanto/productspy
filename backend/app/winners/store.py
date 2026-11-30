@@ -51,6 +51,18 @@ async def hours_since_collected(market: str) -> float | None:
     return float(v) if v is not None else None
 
 
+async def public_stats() -> dict[str, int]:
+    """Landing-page counters: everything the nightly scan has done so far."""
+    r = await db.fetchrow(
+        """
+        select (select count(*) from ad_creatives) as ads,
+               (select count(*) from products) as products,
+               (select count(*) from daily_winners) as picks,
+               (select count(distinct pick_date) from daily_winners) as days
+        """)
+    return {k: int(r[k] or 0) for k in ("ads", "products", "picks", "days")} if r else {}
+
+
 async def latest_runs() -> list[asyncpg.Record]:
     return await db.fetch(
         "select distinct on (market) market, started_at, finished_at, status, stats, errors "

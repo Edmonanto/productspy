@@ -40,8 +40,9 @@ export default function TermsPage() {
         <h2>Free trial, plans and billing</h2>
         <ul>
           <li>New accounts get a 7-day free trial of the Pro plan, with no card required. When it ends without a paid plan, the account moves to the Free plan.</li>
-          <li>Paid plans are billed monthly in advance through Stripe and renew automatically until cancelled.</li>
+          <li>Paid plans are billed monthly in advance through Stripe or PayPal and renew automatically until cancelled.</li>
           <li>You can cancel at any time from the Billing page; you keep access until the end of the period you paid for.</li>
+          <li>Because the trial lets you try the full Pro plan free and without a card, payments for a period that has started are not refunded, except where the law requires it.</li>
           <li>We may change prices with at least 30 days&apos; notice by email.</li>
         </ul>
       </section>

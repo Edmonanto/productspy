@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Database, MessageSquareQuote, Star } from "lucide-react";
 import { REVIEWS, TRUSTED_BY, type Review } from "@/content/social-proof";
 import { LANDING_COPY, type Lang } from "@/content/landing-copy";
+import type { PublicStats } from "@/components/landing/LivePicks";
 
 /** "Trusted by" strip. Real customers when there are some; otherwise the
  *  public sources the scan reads (text only — no logos, no implied endorsement). */
@@ -89,7 +90,7 @@ function ReviewCard({ r, locale }: { r: Review; locale: string }) {
 }
 
 /** Reviews. Real reviews when there are some; otherwise an early-access invite. */
-export function ReviewsSection({ lang = "en" }: { lang?: Lang }) {
+export function ReviewsSection({ lang = "en", stats = null }: { lang?: Lang; stats?: PublicStats | null }) {
   const c = LANDING_COPY[lang];
   const t = c.reviews;
   const signup = `/signup${lang === "en" ? "" : `?lang=${lang}`}`;
@@ -121,6 +122,19 @@ export function ReviewsSection({ lang = "en" }: { lang?: Lang }) {
         <p className="text-zinc-400 text-sm max-w-xl mx-auto leading-relaxed">
           {t.emptyBody}
         </p>
+        {stats && stats.ads > 0 && (
+          <div className="pt-2">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
+              {([[stats.ads, t.stats.ads], [stats.products, t.stats.products], [stats.picks, t.stats.picks], [stats.days, t.stats.days]] as [number, string][]).map(([n, label]) => (
+                <div key={label} className="bg-zinc-950/60 border border-zinc-800 rounded-xl py-4 px-2">
+                  <dd className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{n.toLocaleString(c.locale)}</dd>
+                  <dt className="text-zinc-500 text-xs mt-1">{label}</dt>
+                </div>
+              ))}
+            </dl>
+            <p className="text-zinc-600 text-[11px] mt-2">{t.stats.note}</p>
+          </div>
+        )}
         <Link href={signup} className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg shadow-violet-900/30">
           {t.emptyCta} <ArrowRight size={16} />
         </Link>

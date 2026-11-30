@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   applicationName: "ProductSpy Pro",
   keywords: [
     "winning products", "dropshipping product research", "Facebook ad library", "TikTok ads",
-    "product research tool", "Shopify winning products", "TikTok made me buy it",
+    "product research tool", "Shopify winning products", "dropshipping",
   ],
   alternates: { canonical: "/" },
   openGraph: {

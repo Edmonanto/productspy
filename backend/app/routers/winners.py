@@ -14,6 +14,7 @@ UI: a locked pick is returned as {rank, total, locked: true} with nothing else.
 import csv
 import io
 import json
+import logging
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
@@ -26,6 +27,8 @@ from .. import config, repository
 from ..auth import CurrentUser, current_user
 from ..winners import digest, store
 from ..winners.markets import DEFAULT_MARKET, MARKETS, market_public
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/winners", tags=["winners"])
 
@@ -352,6 +355,11 @@ async def public_preview(market: str | None = Query(None)) -> dict[str, Any]:
         return hit[1]
     pick_date, rows = await _cached_picks(code, _today())
     data = preview_payload(code, pick_date, rows)
+    try:
+        data["stats"] = await store.public_stats()
+    except Exception:  # counters are decoration — never break the teaser
+        log.warning("public stats failed", exc_info=True)
+        data["stats"] = None
     _preview_cache[code] = (time.monotonic(), data)
     return data
 
