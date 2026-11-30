@@ -5,10 +5,11 @@ import useSWR, { mutate } from "swr";
 import Topbar from "@/components/layout/Topbar";
 import { usersApi, billingApi, winnersApi, partnersApi, Me } from "@/lib/api";
 import {
-  Check, AlertTriangle, ExternalLink, X, RefreshCw, Gift, Lock, ShieldCheck, Wallet, RotateCcw, Minus,
+  Check, AlertTriangle, ExternalLink, X, RefreshCw, Gift, Minus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import SecureCheckout from "@/components/billing/SecureCheckout";
+import TrustBadges from "@/components/landing/TrustBadges";
 
 // Same plans and wording as the landing page (src/content/landing-copy.ts).
 const PLANS = [
@@ -26,12 +27,6 @@ const PLANS = [
     cta: "Upgrade to Agency", highlight: false },
 ];
 
-const TRUST = [
-  { icon: ShieldCheck, text: "256-bit SSL encryption" },
-  { icon: Wallet, text: "Payments by Stripe & PayPal" },
-  { icon: Lock, text: "Card details never stored" },
-  { icon: RotateCcw, text: "Cancel in one click" },
-];
 
 const longDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
@@ -363,17 +358,7 @@ export default function BillingPage() {
         </section>
 
         {/* Trust signals */}
-        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-2 border-t border-zinc-800 pt-6">
-          {TRUST.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center justify-center gap-2 rounded-lg bg-zinc-900/60 border border-zinc-800 px-3 py-2.5 text-xs text-zinc-400">
-              <Icon size={14} className="text-emerald-400 shrink-0" />
-              {text}
-            </li>
-          ))}
-        </ul>
-        <p className="text-center text-zinc-600 text-[11px] -mt-4">
-          Paid months aren&apos;t refunded — when you cancel, you keep access until the end of the month.
-        </p>
+        <TrustBadges />
       </div>
 
       {/* Cancel confirmation modal */}

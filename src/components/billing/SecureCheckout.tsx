@@ -1,8 +1,6 @@
-import { CreditCard, Lock, ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
+import PaymentMarks from "@/components/billing/PaymentMarks";
 import { cn } from "@/lib/utils";
-
-/** Payment methods we accept, named as text badges (no third-party logo artwork). */
-const METHODS = ["Visa", "Mastercard", "American Express", "PayPal"] as const;
 
 /** Trust panel under the payment-provider toggle: what's accepted, who processes it, and that
  *  card numbers never touch our servers (Stripe Checkout and PayPal are hosted by them). */
@@ -18,17 +16,7 @@ export default function SecureCheckout({ provider, className }: { provider: "str
           <div className="text-zinc-500 text-[11px]">256-bit SSL encryption</div>
         </div>
       </div>
-      <ul className="flex flex-wrap gap-1.5 sm:ml-2" aria-label="Accepted payment methods">
-        {METHODS.map((m) => (
-          <li key={m}
-              className={cn("inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold tracking-tight",
-                (provider === "paypal") === (m === "PayPal")
-                  ? "border-zinc-600 bg-zinc-800 text-zinc-100"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-500")}>
-            {m !== "PayPal" && <CreditCard size={11} aria-hidden />}{m}
-          </li>
-        ))}
-      </ul>
+      <PaymentMarks size="sm" className="sm:ml-2" dim={(id) => (provider === "paypal") !== (id === "paypal")} />
       <p className="text-zinc-500 text-[11px] sm:ml-auto sm:max-w-xs flex items-start gap-1.5">
         <ShieldCheck size={12} className="text-emerald-400 shrink-0 mt-px" aria-hidden />
         <span>
