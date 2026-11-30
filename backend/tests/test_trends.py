@@ -166,10 +166,14 @@ async def test_meta_count_is_the_whole_budget(monkeypatch):
     monkeypatch.setattr(config, "APIFY_META_MAX", 150)
     await apify.ApifyMetaCollector().collect(get_market("US"))
     assert sent["count"] == 150
-    assert len(sent["urls"]) == len(get_market("US").search_terms)
-    # every phrase is still searched, just in a daily-rotated order
-    phrases = {u["url"].split("&q=")[1].split("&")[0] for u in sent["urls"]}
-    assert len(phrases) == len(get_market("US").search_terms)
+    # 3 rotated phrases for fresh ads + the lead phrase without a date filter,
+    # with the budget split across them so one phrase can't use it all
+    urls = [u["url"] for u in sent["urls"]]
+    assert len(urls) == config.META_TERMS_PER_RUN + 1
+    assert sum("start_date[min]=" in u for u in urls) == config.META_TERMS_PER_RUN
+    assert sent["limitPerSource"] * len(urls) >= 150
+    phrases = {u.split("&q=")[1].split("&")[0] for u in urls}
+    assert len(phrases) == config.META_TERMS_PER_RUN
 
 
 async def test_paid_sources_skipped_when_scraped_recently(monkeypatch):

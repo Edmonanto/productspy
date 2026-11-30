@@ -220,6 +220,11 @@ APIFY_TIKTOK_ADS_MAX = int(os.environ.get("APIFY_TIKTOK_ADS_MAX", "60"))
 # Apify spend control: items fetched per market per scan, and how often a
 # market may be scraped (a re-run the same day reuses what's already stored).
 APIFY_META_MAX = int(os.environ.get("APIFY_META_MAX", "150"))
+# Facebook search: phrases per night (rotated) and how recent "fresh" ads must be.
+META_TERMS_PER_RUN = int(os.environ.get("META_TERMS_PER_RUN", "3"))
+META_FRESH_DAYS = int(os.environ.get("META_FRESH_DAYS", "14"))
+# TikTok: hashtags per night (rotated through the language's list).
+TIKTOK_TAGS_PER_RUN = int(os.environ.get("TIKTOK_TAGS_PER_RUN", "4"))
 APIFY_TIKTOK_MAX = int(os.environ.get("APIFY_TIKTOK_MAX", "40"))
 # Pick candidates whose only photos are expired TikTok covers: re-fetch that
 # many videos per market per night (APIFY_TIKTOK_ACTOR, postURLs) for fresh covers.

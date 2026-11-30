@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 import time
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import httpx
@@ -217,6 +217,31 @@ async def refresh_tiktok_videos(urls: list[str], market: str) -> dict[str, AdRec
     return out
 
 
+def rotate(items: list, day: date | None = None) -> list:
+    """Same items, starting at a different one each day."""
+    items = list(items)
+    if not items:
+        return items
+    k = (day or date.today()).toordinal() % len(items)
+    return items[k:] + items[:k]
+
+
+def meta_urls(market: Market, day: date | None = None) -> list[str]:
+    day = day or date.today()
+    terms = rotate(market.search_terms, day)[:max(1, config.META_TERMS_PER_RUN)]
+    country = market.meta_countries[0]
+    since = (day - timedelta(days=config.META_FRESH_DAYS)).isoformat()
+    urls = [library_url(country, t, since) for t in terms]
+    if terms:
+        urls.append(library_url(country, terms[0]))
+    return urls
+
+
+def tiktok_tags(market: Market, day: date | None = None) -> list[str]:
+    tags = TikTokOrganicCollector().tags_for(market)
+    return rotate(tags, day)[:max(1, config.TIKTOK_TAGS_PER_RUN)]
+
+
 class ApifyMetaCollector(Collector):
     name = "apify_meta"
     paid = True
@@ -227,17 +252,17 @@ class ApifyMetaCollector(Collector):
     async def collect(self, market: Market, limit: int | None = None) -> list[AdRecord]:
         actor = config.APIFY_META_ACTOR
         limit = limit or config.APIFY_META_MAX
-        # "count" is the TOTAL for the run (the actor stops once it has that many
-        # ads — "Scraped requested number of records"), not a per-URL limit:
-        # passing limit/len(urls) capped every market at ~25 ads a night.
-        # The actor works through the URLs in order, so rotate them daily and a
-        # different search phrase leads each night.
-        terms = list(market.search_terms)
-        if terms:
-            k = date.today().toordinal() % len(terms)
-            terms = terms[k:] + terms[:k]
-        urls = [{"url": library_url(c, t)} for c in market.meta_countries[:1] for t in terms]
-        items = await run_actor(actor, {"urls": urls, "count": limit, "scrapeAdDetails": False})
+        # "count" is the TOTAL for the run and the actor works through the URLs in
+        # order, so without a per-URL limit the first phrase used up the whole
+        # budget and returned the same long-running top ads every night (only 1-7
+        # new ads a market a day, the daily #1s frozen for 10+ days).
+        # Now: a few phrases per night (rotated), each searched for ads launched in
+        # the last META_FRESH_DAYS days, plus the lead phrase without a date filter
+        # so established winners keep being re-seen; limitPerSource splits the budget.
+        urls = [{"url": u} for u in meta_urls(market)]
+        per_url = max(5, -(-limit // max(1, len(urls))))
+        items = await run_actor(actor, {"urls": urls, "count": limit, "limitPerSource": per_url,
+                                        "scrapeAdDetails": False})
         out: dict[str, AdRecord] = {}
         for node in iter_ad_nodes(items):
             rec = parse_web_ad(node, market.code)
@@ -255,7 +280,8 @@ class ApifyTikTokCollector(Collector):
     async def collect(self, market: Market, limit: int | None = None) -> list[AdRecord]:
         actor = config.APIFY_TIKTOK_ACTOR
         limit = limit or config.APIFY_TIKTOK_MAX
-        tags = TikTokOrganicCollector().tags_for(market)[:6]
+        # Rotate hashtags daily: the same tags return the same top videos every night.
+        tags = tiktok_tags(market)
         items = await run_actor(actor, {
             "hashtags": tags,
             "resultsPerPage": max(10, limit // max(1, len(tags))),

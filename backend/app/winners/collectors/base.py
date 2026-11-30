@@ -55,6 +55,8 @@ class AdRecord:
     intent_comments: Optional[int] = None
     sampled_comments: Optional[int] = None
     raw: dict = field(default_factory=dict)
+    # When our collectors last saw it (set when loaded from the database).
+    last_seen_at: Optional[datetime] = None
 
     @property
     def landing_domain(self) -> Optional[str]:

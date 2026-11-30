@@ -22,8 +22,10 @@ from app.winners.markets import Market
 from .base import AdRecord, Collector, count_intent, log, to_dt, to_int
 
 TAGS_BY_LANG = {
-    "en": ["tiktokmademebuyit", "amazonfinds", "tiktokshopfinds", "musthaves", "viralproducts", "gadgets"],
-    "fr": ["tiktokmafaitacheter", "trouvaille", "bonplan", "gadget", "tiktokmademebuyit"],
+    "en": ["tiktokmademebuyit", "amazonfinds", "tiktokshopfinds", "musthaves", "viralproducts", "gadgets",
+           "coolgadgets", "homegadgets", "kitchengadgets", "cleaninghacks", "giftideas", "founditonamazon"],
+    "fr": ["tiktokmafaitacheter", "trouvaille", "bonplan", "gadget", "tiktokmademebuyit",
+           "trouvailleamazon", "gadgetcuisine", "ideecadeau", "astucemaison", "bonplanamazon"],
     "de": ["tiktokhatmichdazugebracht", "amazonfinds", "gadgets", "tiktokmademebuyit"],
     "ar": ["tiktokmademebuyit", "منتجات", "amazonfinds", "gadgets"],
 }

@@ -172,11 +172,15 @@ def ad_images(snap: dict, cards: list, first: str | None, limit: int = 5) -> lis
     return out
 
 
-def library_url(country: str, term: str) -> str:
-    return (
+def library_url(country: str, term: str, started_after: str | None = None) -> str:
+    """Ad Library search. started_after (YYYY-MM-DD) keeps only ads launched since then."""
+    url = (
         "https://www.facebook.com/ads/library/?active_status=active&ad_type=all"
         f"&country={country}&q={quote_plus(term)}&search_type=keyword_unordered&media_type=all"
     )
+    if started_after:
+        url += f"&start_date[min]={started_after}&start_date[max]="
+    return url
 
 
 async def _collect_web(market: Market, limit: int, proxy: Optional[str]) -> list[AdRecord]:
