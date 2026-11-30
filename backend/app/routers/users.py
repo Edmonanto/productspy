@@ -15,7 +15,8 @@ async def get_me(background: BackgroundTasks, user: CurrentUser = Depends(curren
     if await repository.ensure_subscription(user.id, user.email):
         await funnel.record("account_created", user_id=user.id, lang=user.locale)
         background.add_task(owner_notify.notify_signup, user.email, user.name, user.locale)
-    subscription, _ = await repository.subscription(user.id)
+    subscription, provider = await repository.subscription(user.id)
+    subscription = subscription.model_copy(update={"provider": provider})
     row = await repository.subscription_row(user.id)
     return Me(
         id=user.id,

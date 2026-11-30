@@ -111,7 +111,7 @@ export interface Me {
   email: string;
   name: string;
   avatar_url: string | null;
-  subscription: { plan: string; status: string; current_period_end: string | null };
+  subscription: { plan: string; status: string; current_period_end: string | null; provider?: string | null };
   trial?: TrialInfo | null;
 }
 
