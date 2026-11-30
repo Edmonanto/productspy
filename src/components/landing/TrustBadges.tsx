@@ -1,49 +1,67 @@
-import { CreditCard, Lock, RotateCcw, ShieldCheck, Wallet } from "lucide-react";
+import { BadgeCheck, Lock, RotateCcw, ShieldCheck } from "lucide-react";
+import PaymentMarks from "@/components/billing/PaymentMarks";
 import { LANDING_COPY, type Lang } from "@/content/landing-copy";
 import { cn } from "@/lib/utils";
 
-const ICONS = [ShieldCheck, Wallet, Lock, RotateCcw];
+const POINT_ICONS = [Lock, RotateCcw, BadgeCheck];
 
-/** Trust badges for the landing page (text + icons only — no third-party logo artwork).
- *  `compact` = one quiet row for under a CTA; default = the full panel under pricing. */
+/** Checkout trust seal. `compact` = one quiet row under a CTA; default = the full panel
+ *  under pricing. Payment tiles show official marks once their files are added (PaymentMarks). */
 export default function TrustBadges({ lang = "en", compact = false, className }: { lang?: Lang; compact?: boolean; className?: string }) {
   const t = LANDING_COPY[lang].trust;
   if (compact) {
     return (
-      <ul className={cn("flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[11px] text-zinc-400", className)} aria-label={t.label}>
-        {t.items.map((s, i) => {
-          const Icon = ICONS[i] ?? ShieldCheck;
-          return <li key={s} className="inline-flex items-center gap-1"><Icon size={12} className="text-emerald-400" aria-hidden /> {s}</li>;
-        })}
-      </ul>
+      <div className={cn("flex flex-wrap items-center justify-center gap-x-4 gap-y-2", className)}>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+          <ShieldCheck size={14} aria-hidden /> {t.label}
+        </span>
+        <PaymentMarks size="sm" />
+        <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+          <RotateCcw size={12} className="text-emerald-400" aria-hidden /> {t.points[1]}
+        </span>
+      </div>
     );
   }
   return (
-    <div className={cn("rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5", className)}>
-      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center">
-            <Lock size={17} className="text-emerald-400" aria-hidden />
-          </span>
+    <div className={cn("relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.07] via-zinc-900/80 to-zinc-900/80", className)}>
+      <div className="p-5 sm:p-6 grid gap-5 lg:grid-cols-[auto_1fr_auto] lg:items-center">
+        {/* Seal */}
+        <div className="flex items-center gap-3.5">
+          <div className="relative w-14 h-14 shrink-0">
+            <div className="absolute inset-0 rounded-full bg-emerald-500/15 ring-1 ring-emerald-400/40" />
+            <div className="absolute inset-1.5 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-900/40">
+              <ShieldCheck size={24} className="text-white" aria-hidden />
+            </div>
+          </div>
           <div className="leading-tight">
-            <div className="text-white text-sm font-semibold">{t.label}</div>
-            <div className="text-zinc-500 text-xs">{t.methods}</div>
+            <div className="text-white font-bold">{t.label}</div>
+            <div className="text-emerald-300/90 text-xs mt-0.5">{t.ssl}</div>
+            <div className="text-zinc-500 text-xs mt-0.5">{t.processors}</div>
           </div>
         </div>
-        <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
-          {t.items.map((s, i) => {
-            const Icon = ICONS[i] ?? ShieldCheck;
+
+        {/* Accepted methods */}
+        <div className="lg:justify-self-center">
+          <div className="text-zinc-500 text-[11px] font-semibold uppercase tracking-wider mb-2">{t.accepted}</div>
+          <PaymentMarks />
+        </div>
+
+        {/* Guarantees */}
+        <ul className="space-y-1.5">
+          {t.points.map((s, i) => {
+            const Icon = POINT_ICONS[i] ?? BadgeCheck;
             return (
-              <li key={s} className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-300">
-                <Icon size={14} className="text-emerald-400 shrink-0" aria-hidden /> {s}
+              <li key={s} className="flex items-center gap-2 text-sm text-zinc-200">
+                <span className="w-6 h-6 rounded-md bg-emerald-500/10 flex items-center justify-center shrink-0">
+                  <Icon size={13} className="text-emerald-400" aria-hidden />
+                </span>
+                {s}
               </li>
             );
           })}
         </ul>
       </div>
-      <p className="mt-3 text-[11px] text-zinc-500 flex items-start gap-1.5">
-        <CreditCard size={12} className="shrink-0 mt-px" aria-hidden /> {t.note}
-      </p>
+      <p className="border-t border-zinc-800/80 px-5 sm:px-6 py-2.5 text-[11px] text-zinc-500">{t.note}</p>
     </div>
   );
 }

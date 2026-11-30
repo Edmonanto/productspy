@@ -42,7 +42,7 @@ export interface LandingCopy {
   };
   trusted: { customers: string; sources: string; disclaimer: string; items: { name: string; desc: string }[] };
   pricing: { heading: string; sub: string; popular: string; plans: Plan[] };
-  trust: { label: string; methods: string; items: string[]; note: string };
+  trust: { label: string; ssl: string; processors: string; accepted: string; points: string[]; note: string };
   partner: { heading: string; body: [string, string, string, string, string]; cta: string };
   faqHeading: string;
   faq: [string, string][];
@@ -162,8 +162,10 @@ const EN: LandingCopy = {
   },
   trust: {
     label: "Secure checkout",
-    methods: "Visa · Mastercard · Amex · PayPal",
-    items: ["256-bit SSL encryption", "Payments by Stripe & PayPal", "Card details never stored", "Cancel in one click"],
+    ssl: "256-bit SSL encryption",
+    processors: "Payments processed by Stripe & PayPal",
+    accepted: "We accept",
+    points: ["Card details never stored", "Cancel in one click", "7-day free trial, no card"],
     note: "You pay on Stripe's or PayPal's own secure page. Paid months aren't refunded — when you cancel, you keep access until the end of the month.",
   },
   partner: { heading: "Dropshipping coach or community?", body: ["Earn ", "30% for 12 months", " on every student. They get ", "25% off", " their first month."], cta: "Become a partner" },
@@ -296,8 +298,10 @@ const FR: LandingCopy = {
   },
   trust: {
     label: "Paiement sécurisé",
-    methods: "Visa · Mastercard · Amex · PayPal",
-    items: ["Chiffrement SSL 256 bits", "Paiement par Stripe et PayPal", "Carte jamais enregistrée", "Résiliation en un clic"],
+    ssl: "Chiffrement SSL 256 bits",
+    processors: "Paiements traités par Stripe et PayPal",
+    accepted: "Moyens de paiement",
+    points: ["Carte jamais enregistrée", "Résiliation en un clic", "Essai gratuit de 7 jours, sans carte"],
     note: "Tu paies sur la page sécurisée de Stripe ou de PayPal. Les mois payés ne sont pas remboursés — si tu résilies, tu gardes l'accès jusqu'à la fin du mois.",
   },
   partner: { heading: "Coach dropshipping ou communauté ?", body: ["Gagne ", "30 % pendant 12 mois", " sur chaque élève. Ils ont ", "25 % de réduction", " sur leur premier mois."], cta: "Devenir partenaire" },
