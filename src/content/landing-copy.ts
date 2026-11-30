@@ -41,7 +41,8 @@ export interface LandingCopy {
     stats: { ads: string; products: string; picks: string; days: string; note: string };
   };
   trusted: { customers: string; sources: string; disclaimer: string; items: { name: string; desc: string }[] };
-  pricing: { heading: string; sub: string; popular: string; plans: Plan[]; secure: string[] };
+  pricing: { heading: string; sub: string; popular: string; plans: Plan[] };
+  trust: { label: string; methods: string; items: string[]; note: string };
   partner: { heading: string; body: [string, string, string, string, string]; cta: string };
   faqHeading: string;
   faq: [string, string][];
@@ -158,7 +159,12 @@ const EN: LandingCopy = {
       { name: "Agency", price: "$199", per: "/mo", desc: "For teams & coaches", cta: "Contact us", highlight: false, contact: true,
         features: ["Everything in Pro", "Every new market", "100 AI reports a day", "90-day archive", "Dedicated support"] },
     ],
-    secure: ["Secure checkout with Stripe or PayPal", "Cancel in one click", "Paid months aren't refunded — you keep access to the end of the month"],
+  },
+  trust: {
+    label: "Secure checkout",
+    methods: "Visa · Mastercard · Amex · PayPal",
+    items: ["256-bit SSL encryption", "Payments by Stripe & PayPal", "Card details never stored", "Cancel in one click"],
+    note: "You pay on Stripe's or PayPal's own secure page. Paid months aren't refunded — when you cancel, you keep access until the end of the month.",
   },
   partner: { heading: "Dropshipping coach or community?", body: ["Earn ", "30% for 12 months", " on every student. They get ", "25% off", " their first month."], cta: "Become a partner" },
   faqHeading: "Questions",
@@ -287,7 +293,12 @@ const FR: LandingCopy = {
       { name: "Agency", price: "199 $", per: "/mois", desc: "Pour les équipes & coachs", cta: "Nous contacter", highlight: false, contact: true,
         features: ["Tout Pro", "Chaque nouveau marché", "100 rapports IA par jour", "Archives 90 jours", "Support dédié"] },
     ],
-    secure: ["Paiement sécurisé par Stripe ou PayPal", "Résiliation en un clic", "Les mois payés ne sont pas remboursés — tu gardes l'accès jusqu'à la fin du mois"],
+  },
+  trust: {
+    label: "Paiement sécurisé",
+    methods: "Visa · Mastercard · Amex · PayPal",
+    items: ["Chiffrement SSL 256 bits", "Paiement par Stripe et PayPal", "Carte jamais enregistrée", "Résiliation en un clic"],
+    note: "Tu paies sur la page sécurisée de Stripe ou de PayPal. Les mois payés ne sont pas remboursés — si tu résilies, tu gardes l'accès jusqu'à la fin du mois.",
   },
   partner: { heading: "Coach dropshipping ou communauté ?", body: ["Gagne ", "30 % pendant 12 mois", " sur chaque élève. Ils ont ", "25 % de réduction", " sur leur premier mois."], cta: "Devenir partenaire" },
   faqHeading: "Questions fréquentes",

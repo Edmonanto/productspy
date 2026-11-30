@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, BarChart3, Brain, Calculator, Check, Clock, FileSearch, GitCompare, Handshake, Lightbulb, Lock,
+  ArrowRight, BarChart3, Brain, Calculator, Check, Clock, FileSearch, GitCompare, Handshake, Lightbulb,
   Radar as RadarIcon, ShieldCheck, Sparkles, TrendingUp, X, Zap,
 } from "lucide-react";
 import { ReviewsSection, TrustedBySection } from "@/components/landing/SocialProof";
@@ -8,9 +8,9 @@ import { SiteFooter } from "@/components/legal/LegalPage";
 import LivePicks, { type Preview } from "@/components/landing/LivePicks";
 import MiniProfitCalc from "@/components/landing/MiniProfitCalc";
 import TrackLanding from "@/components/landing/TrackLanding";
+import TrustBadges from "@/components/landing/TrustBadges";
 import { CriteriaRadar } from "@/components/visual/Visuals";
 import { LANDING_COPY, type Lang } from "@/content/landing-copy";
-import { SITE } from "@/lib/site";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -295,13 +295,7 @@ export default function Landing({ lang, preview }: { lang: Lang; preview: Previe
             </div>
           ))}
         </div>
-        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-zinc-500">
-          {t.pricing.secure.map((s, i) => (
-            <li key={s} className="inline-flex items-center gap-1.5">
-              {i === 0 ? <Lock size={12} className="text-emerald-400" /> : <Check size={12} className="text-emerald-400" />} {s}
-            </li>
-          ))}
-        </ul>
+        <TrustBadges lang={lang} className="mt-6" />
       </section>
 
       {/* Coaches */}
@@ -314,8 +308,8 @@ export default function Landing({ lang, preview }: { lang: Lang; preview: Previe
               {t.partner.body[0]}<b className="text-white">{t.partner.body[1]}</b>{t.partner.body[2]}<b className="text-white">{t.partner.body[3]}</b>{t.partner.body[4]}
             </p>
           </div>
-          <a href={`mailto:${SITE.supportEmail}?subject=ProductSpy%20partner%20program`}
-             className="shrink-0 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl">{t.partner.cta}</a>
+          <Link href={lang === "en" ? "/partners" : `/partners?lang=${lang}`}
+             className="shrink-0 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl">{t.partner.cta}</Link>
         </div>
       </section>
 
@@ -342,6 +336,7 @@ export default function Landing({ lang, preview }: { lang: Lang; preview: Previe
           <Link href={signup} className="inline-flex items-center gap-2 bg-white text-zinc-950 hover:bg-zinc-200 font-bold px-8 py-3.5 rounded-xl">
             {t.final.cta} <ArrowRight size={16} />
           </Link>
+          <TrustBadges lang={lang} compact className="pt-1" />
         </div>
       </section>
 
