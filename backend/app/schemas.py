@@ -37,6 +37,8 @@ class Subscription(BaseModel):
     plan: str
     status: str
     current_period_end: datetime | None
+    # "stripe" | "paypal" | "none" (free, app trial or access granted by hand). Set by /users/me.
+    provider: str | None = None
 
 
 class Trial(BaseModel):

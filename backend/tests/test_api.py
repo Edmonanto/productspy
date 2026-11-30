@@ -79,7 +79,7 @@ def test_me_shape(client, monkeypatch):
     body = client.get("/api/v1/users/me").json()
     assert body["id"] == USER.id
     assert body["subscription"] == {"plan": "free", "status": "active",
-                                    "current_period_end": None}
+                                    "current_period_end": None, "provider": "none"}
     assert body["trial"]["eligible"] is True
     assert "quota" not in body  # search quotas went with search
 
