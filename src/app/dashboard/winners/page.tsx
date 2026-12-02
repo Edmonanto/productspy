@@ -53,6 +53,13 @@ function WinnersInner() {
   const nWinners = winners.filter((w) => w.tier === "winner").length;
   const nRising = winners.filter((w) => w.tier === "rising").length;
   const nWatch = winners.filter((w) => w.tier === "watch").length;
+  // Picks scoring 70+ that are not confirmed winners yet (thin evidence): counted apart,
+  // so the header matches the scores on the cards without calling them winners.
+  const n70 = winners.filter((w) => w.total >= 70).length;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const headline = n70 > nWinners
+    ? `${n70} scoring 70+ · ${plural(nWinners, "confirmed winner", "confirmed winners")}`
+    : plural(nWinners, "winner", "winners");
   const marketInfo = meta.data?.markets.find((m) => m.code === market);
   const shown = tier === "all" ? winners : winners.filter((w) => w.locked || w.tier === tier);
 
@@ -93,9 +100,10 @@ function WinnersInner() {
               <Trophy size={18} className="text-amber-300" />
               {marketInfo ? `${marketInfo.flag} ${marketInfo.name}` : "Winning products"}
             </h2>
-            <p className="text-zinc-500 text-sm">
+            <p className="text-zinc-500 text-sm"
+               title={n70 > nWinners ? "A confirmed winner scores 70+ with medium or high confidence (ads from real stores, not just one video). 70+ picks with thin evidence stay Rising until stores start selling them." : undefined}>
               {data?.date
-                ? `${nWinners} winner${nWinners === 1 ? "" : "s"}${nRising ? ` + ${nRising} rising` : ""}${nWatch ? ` + ${nWatch} to watch` : ""} picked on ${new Date(data.date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}`
+                ? `${headline}${nRising ? ` · ${nRising} rising` : ""}${nWatch ? ` · ${nWatch} to watch` : ""} · picked on ${new Date(data.date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}`
                 : "Products are scored 0–100 on eight criteria, with the evidence for each. Updated every day."}
             </p>
           </div>
@@ -294,7 +302,7 @@ function WinnersInner() {
             <p><b className="text-zinc-200">Logistics (10)</b> — fragile/heavy, shipping cost relative to price.</p>
             <p><b className="text-zinc-200">Market fit (10)</b> — advertised to shoppers in this market, local price found.</p>
             <p><b className="text-zinc-200">Risk (5)</b> — brand look-alike, seasonality, declining ads.</p>
-            <p className="md:col-span-2"><b className="text-zinc-200">Honest scoring</b> — criteria without data are left out, not counted as zero; single-platform products are capped at 85; a “winner” (70+) needs medium or high confidence. 55–69 is promising, 40–54 is an early signal. Restricted items, brand copies and products picked in the last 30 days are removed. Scores support your decision — they don&apos;t guarantee sales.</p>
+            <p className="md:col-span-2"><b className="text-zinc-200">Honest scoring</b> — criteria without data are left out, not counted as zero; single-platform products are capped at 85; a confirmed “winner” (70+) needs medium or high confidence — 70+ picks with thin evidence are counted as “scoring 70+” but stay Rising. A green “Store running” border means at least one real store is advertising it right now. 55–69 is promising, 40–54 is an early signal. Restricted items, brand copies and products picked in the last 30 days are removed. Scores support your decision — they don&apos;t guarantee sales.</p>
           </div>
         </details>
       </div>

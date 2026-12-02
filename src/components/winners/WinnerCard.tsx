@@ -13,6 +13,7 @@ import ScoreRing from "./ScoreRing";
 import ShopifyButton from "./ShopifyButton";
 import PillarBars from "./PillarBars";
 import ProductImage from "@/components/products/ProductImage";
+import { StoreRunningBadge } from "@/components/visual/Visuals";
 import { SearchSpark, TrendBadge } from "@/components/research/TrendPanel";
 
 /** Competition label from the number of stores advertising it (scoring.py, criterion C). */
@@ -78,7 +79,10 @@ export default function WinnerCard({ pick, market }: { pick: WinnerPick; market:
   };
 
   return (
-    <article className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden hover:border-zinc-700 transition-colors">
+    <article className={cn(
+      "bg-zinc-900 border rounded-xl overflow-hidden transition-colors",
+      s.stores ? "border-green-400 ring-2 ring-green-400/30 shadow-md shadow-green-500/10" : "border-zinc-800 hover:border-zinc-700"
+    )}>
       <div className="flex flex-col md:flex-row gap-4 p-4">
         {/* Image + rank */}
         <Link href={href} className="relative shrink-0 self-start hidden md:block">
@@ -119,6 +123,7 @@ export default function WinnerCard({ pick, market }: { pick: WinnerPick; market:
               <div className="mt-1 text-xs flex items-center gap-1.5 flex-wrap">
                 <span className="text-white font-semibold">{formatPrice(p.price_usd)}</span>
                 {margin != null && <span className={margin >= 30 ? "text-emerald-400" : "text-amber-300"}>{margin}% margin before ads{p.cost_estimated ? " (est.)" : ""}</span>}
+                {!!s.stores && <StoreRunningBadge stores={s.stores} />}
                 {pick.tier === "winner" && <span className="text-[10px] font-extrabold uppercase bg-emerald-500 text-emerald-950 rounded px-1">Winner</span>}
                 {pick.confidence === "low" && <span className="text-[10px] font-semibold uppercase bg-orange-500/15 text-orange-300 border border-orange-500/30 rounded px-1">Check ads</span>}
                 {pick.tier === "rising" && <span className="text-[10px] font-semibold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded px-1">Rising</span>}
@@ -133,6 +138,7 @@ export default function WinnerCard({ pick, market }: { pick: WinnerPick; market:
             <Link href={href} className="text-white font-semibold text-base hover:text-violet-200 leading-snug">
               {p.title}
             </Link>
+            {!!s.stores && <StoreRunningBadge stores={s.stores} />}
             {pick.tier === "winner" && (
               <span className="text-[10px] font-extrabold uppercase tracking-wide bg-emerald-500 text-emerald-950 rounded px-1.5 py-0.5">
                 Winner
