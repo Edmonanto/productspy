@@ -125,10 +125,12 @@ function scoreTone(s: number) {
 export function PickTile({ pick, market, big = false }: { pick: WinnerPick; market: string; big?: boolean }) {
   const p = pick.product!;
   const margin = pick.economics?.complete ? pick.economics.contribution_margin_pct : null;
+  const stores = pick.stats?.stores ?? 0;
   return (
     <div className={cn(
       "bg-zinc-900 border rounded-xl overflow-hidden transition-all duration-150 flex flex-col hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/40",
-      pick.tier === "winner" ? "border-emerald-500/60 ring-1 ring-emerald-400/30 hover:border-emerald-400"
+      stores > 0 ? "border-green-400 ring-2 ring-green-400/40 shadow-md shadow-green-500/20 hover:border-green-300"
+        : pick.tier === "winner" ? "border-emerald-500/60 ring-1 ring-emerald-400/30 hover:border-emerald-400"
         : "border-zinc-800 hover:border-violet-500/60"
     )}>
     <Link href={`/dashboard/winners/${p.id}?market=${market}`} prefetch
@@ -152,6 +154,7 @@ export function PickTile({ pick, market, big = false }: { pick: WinnerPick; mark
       </div>
       <div className="px-3 py-2.5">
         <div className="text-sm text-zinc-100 font-medium line-clamp-1 group-hover:text-white">{p.title}</div>
+        {stores > 0 && <StoreRunningBadge stores={stores} className="mt-1" />}
         <div className="flex items-center gap-2 text-xs tabular-nums">
           <span className="text-zinc-200 font-semibold">{p.price_usd != null ? `$${p.price_usd.toFixed(2)}` : "—"}</span>
           {pick.confidence === "low" && (
@@ -172,6 +175,20 @@ export function PickTile({ pick, market, big = false }: { pick: WinnerPick; mark
     </Link>
     <ShopifyButton productId={p.id} variant="tile" />
     </div>
+  );
+}
+
+/** Green "Store running" badge: at least one real store is advertising this exact product (verified ads). */
+export function StoreRunningBadge({ stores, className }: { stores: number; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full bg-green-500/15 text-green-300 border border-green-400/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide", className)}
+          title={`${stores} store${stores === 1 ? " is" : "s are"} advertising this product now`}>
+      <span className="relative flex w-1.5 h-1.5" aria-hidden>
+        <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping" />
+        <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-green-400" />
+      </span>
+      Store running{stores > 1 ? ` · ${stores}` : ""}
+    </span>
   );
 }
 
