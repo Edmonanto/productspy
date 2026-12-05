@@ -7,6 +7,8 @@ import {
 } from "recharts";
 import { RefreshCw } from "lucide-react";
 import Topbar from "@/components/layout/Topbar";
+import { STATS_OWNER } from "@/components/layout/Sidebar";
+import { useAuth } from "@/context/AuthContext";
 import { adminApi, type AdminSegment, type AdminStats } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -79,6 +81,20 @@ function SegmentBar({ k }: { k: AdminStats["kpis"] }) {
 }
 
 export default function AdminStatsPage() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user?.email?.toLowerCase() !== STATS_OWNER) {
+    return (
+      <>
+        <Topbar title="Not found" />
+        <div className="p-6 text-sm text-zinc-400">This page doesn&apos;t exist.</div>
+      </>
+    );
+  }
+  return <Stats />;
+}
+
+function Stats() {
   const [days, setDays] = useState(30);
   const [filter, setFilter] = useState<AdminSegment | "all">("all");
   const [importing, setImporting] = useState<string | null>(null);

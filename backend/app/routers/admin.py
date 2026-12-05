@@ -1,4 +1,4 @@
-"""/admin — owner-only stats (ADMIN_EMAILS).
+"""/admin — owner-only stats (STATS_EMAILS, default edmonantomonga@gmail.com).
 
 GET  /admin/stats?days=30&tz=Asia/Shanghai   users, signups/day, revenue/day, Apify $/day
 POST /admin/payments/backfill                import past Stripe payments into `payments`
@@ -16,8 +16,8 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 def _admin(user: CurrentUser = Depends(current_user)) -> CurrentUser:
-    if user.email.lower() not in config.ADMIN_EMAILS:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Admins only")
+    if (user.email or "").lower() not in config.STATS_EMAILS:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Owner only")
     return user
 
 

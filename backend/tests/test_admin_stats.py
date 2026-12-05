@@ -91,15 +91,20 @@ async def test_handle_never_raises(monkeypatch):
 
 
 def test_stats_admin_only(client, monkeypatch):
-    monkeypatch.setattr(config, "ADMIN_EMAILS", {"someone@else.com"})
+    monkeypatch.setattr(config, "STATS_EMAILS", {"someone@else.com"})
+    monkeypatch.setattr(config, "ADMIN_EMAILS", {"boss@x.com"})  # other admins are refused too
     assert client.get(config.API_PREFIX + "/admin/stats").status_code == 403
 
 
 def test_stats_for_admin(client, monkeypatch):
-    monkeypatch.setattr(config, "ADMIN_EMAILS", {"boss@x.com"})
+    monkeypatch.setattr(config, "STATS_EMAILS", {"boss@x.com"})
 
     async def summary(days, tz):
         return {"days": days, "tz": tz}
     monkeypatch.setattr(admin_stats, "summary", summary)
     r = client.get(config.API_PREFIX + "/admin/stats?days=7&tz=Asia/Shanghai")
     assert r.status_code == 200 and r.json() == {"days": 7, "tz": "Asia/Shanghai"}
+
+
+def test_stats_default_owner():
+    assert config.STATS_EMAILS == {"edmonantomonga@gmail.com"}
