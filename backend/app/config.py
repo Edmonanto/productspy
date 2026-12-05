@@ -55,6 +55,12 @@ MIGRATE_ON_START = os.environ.get("MIGRATE_ON_START", "true").lower() == "true"
 ADMIN_EMAILS = {
     e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()
 }
+# The admin stats page (/dashboard/admin: users, revenue, spend) is for the
+# owner only — NOT everyone in ADMIN_EMAILS.
+STATS_EMAILS = {
+    e.strip().lower()
+    for e in os.environ.get("STATS_EMAILS", "edmonantomonga@gmail.com").split(",") if e.strip()
+}
 # Owner notifications (app/owner_notify.py): new signups, new subscribers,
 # daily usage report. Empty = ADMIN_EMAILS plus SUPPORT_EMAIL.
 NOTIFY_EMAILS = {

@@ -5,12 +5,15 @@ import { usePathname } from "next/navigation";
 import useSWR from "swr";
 import {
   Bookmark, Columns3, Handshake, LayoutDashboard, ShieldCheck, Trophy, Receipt,
-  CreditCard, Settings, Zap, LogOut, X, Filter
+  CreditCard, Settings, Zap, LogOut, X, Filter, BarChart3
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { partnersApi } from "@/lib/api";
 import { useEffect, useState } from "react";
+
+/** The only account that sees the admin stats page (the API checks it too). */
+export const STATS_OWNER = "edmonantomonga@gmail.com";
 
 /** The Topbar's menu button dispatches this to open the mobile drawer. */
 export const OPEN_SIDEBAR_EVENT = "productspy:open-sidebar";
@@ -30,11 +33,14 @@ const BOTTOM_ITEMS = [
 
 function SidebarContent({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const { data: partner } = useSWR("partners-me", partnersApi.me, { revalidateOnFocus: false });
   const items = [
     ...NAV_ITEMS,
     { href: "/dashboard/partner", icon: Handshake, label: partner?.partner ? "My partner earnings" : "Partner program" },
+    ...(user?.email?.toLowerCase() === STATS_OWNER ? [
+      { href: "/dashboard/admin", icon: BarChart3, label: "Stats" },
+    ] : []),
     ...(partner?.is_admin ? [
       { href: "/dashboard/partners", icon: ShieldCheck, label: "Partners (admin)" },
       { href: "/dashboard/funnel", icon: Filter, label: "Funnel (admin)" },
