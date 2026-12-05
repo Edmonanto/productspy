@@ -538,6 +538,42 @@ export const funnelApi = {
   summary: (days: number) => api.get<FunnelSummary>(`/events/funnel?days=${days}`),
 };
 
+export interface AdminDay {
+  day: string;
+  new_users: number;
+  total_users: number;
+  new_paid: number;
+  revenue: number;
+  net_revenue: number;
+  apify_usd: number | null;
+  ai_calls: number;
+  ai_tokens: number;
+}
+export type AdminSegment = "paying" | "card_trial" | "past_due" | "complimentary" | "free_trial" | "free";
+export interface AdminStats {
+  days: number;
+  tz: string;
+  kpis: {
+    total_users: number; new_today: number; new_7d: number; new_period: number; active_7d: number;
+    segments: Record<AdminSegment, number>; cancelling: number; mrr: number;
+    revenue_today: number; revenue_period: number; revenue_all_time: number;
+    payments_all_time: number; refunds_all_time: number; first_payment: string | null; non_usd_payments: number;
+    apify_period: number | null; apify_budget: number; today: string;
+  };
+  series: AdminDay[];
+  users: {
+    email: string | null; created_at: string; last_sign_in_at: string | null; plan: string; status: string;
+    provider: string; segment: AdminSegment; cancel_at_period_end: boolean; lang: string | null;
+  }[];
+  payments: { provider: string; kind: string; email: string | null; plan: string | null; amount: number; currency: string; paid_at: string }[];
+}
+
+export const adminApi = {
+  stats: (days: number, tz: string) =>
+    api.get<AdminStats>(`/admin/stats?days=${days}&tz=${encodeURIComponent(tz)}`),
+  backfillPayments: () => api.post<{ recorded: number }>("/admin/payments/backfill"),
+};
+
 export const partnersApi = {
   offer: (code: string) =>
     api.get<{ valid: boolean; code?: string; partner?: string; discount_pct?: number }>(`/partners/offer?code=${encodeURIComponent(code)}`),

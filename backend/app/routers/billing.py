@@ -10,7 +10,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
-from .. import config, funnel, owner_notify, partners, repository, trial
+from .. import config, funnel, owner_notify, partners, payments, repository, trial
 from ..auth import CurrentUser, current_user
 from ..billing import paypal_provider, stripe_provider
 from ..schemas import BillingStatus, Trial
@@ -223,6 +223,7 @@ async def stripe_webhook(request: Request) -> dict[str, str]:
         if parsed:
             await _apply("stripe", parsed)
         await partners.handle_stripe_event(event)       # partner commissions / refunds
+        await payments.handle("stripe", event)          # admin stats (never raises)
     except Exception as exc:
         # Record the failure, then 500 so Stripe retries.
         await repository.complete_billing_event("stripe", event_id, str(exc))
@@ -250,6 +251,7 @@ async def paypal_webhook(request: Request) -> dict[str, str]:
         if parsed:
             await _apply("paypal", parsed)
         await partners.handle_paypal_event(body)        # partner commissions / refunds
+        await payments.handle("paypal", body)           # admin stats (never raises)
     except Exception as exc:
         await repository.complete_billing_event("paypal", event_id, str(exc))
         log.exception("paypal webhook %s failed", event_id)
