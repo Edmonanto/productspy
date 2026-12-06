@@ -52,9 +52,17 @@ export default function PrivacyPage() {
         <h2>Cookies and local storage</h2>
         <p>
           We use only what the service needs: a sign-in cookie to keep you logged in and your browser&apos;s local
-          storage to remember your selected market. No advertising or tracking cookies. To see how well our pages
-          work, we count visits to the home page and clicks on its sign-up buttons without any cookie, identifier
-          or IP address — only the page language and which button was clicked.
+          storage to remember your selected market. To see how well our pages work, we count visits to the home page
+          and clicks on its sign-up buttons without any cookie, identifier or IP address — only the page language
+          and which button was clicked.
+        </p>
+        <p>
+          Optional advertising cookie: only if you click &ldquo;Accept&rdquo; on our cookie banner, we load the
+          Meta (Facebook) Pixel. It tells Meta that you visited our pages, clicked a sign-up button or created an
+          account, so we can measure which of our Facebook and Instagram ads work and show them to people likely to be
+          interested. Meta processes this data under its own privacy policy. If you click &ldquo;Decline&rdquo;, the
+          Pixel is never loaded. To change your choice, clear this site&apos;s data in your browser and the banner
+          will ask again.
         </p>
       </section>
       <section>
