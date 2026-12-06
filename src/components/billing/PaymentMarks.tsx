@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
  * Until a file is listed, the tile shows the brand name as text (no logo artwork drawn here).
  */
 export const LOGO_FILES: Record<string, string> = {
+  visa: "/payments/visa.png", // Visa Brand Mark, white on Visa Blue
   mastercard: "/payments/mastercard.svg", // Mastercard Symbol (Mastercard Brand Center)
   amex: "/payments/amex.svg", // Amex Blue Box logo (aexp-static.com)
   paypal: "/payments/paypal.png", // official PayPal logo (paypalobjects.com)
