@@ -6,5 +6,5 @@ export const SITE = {
   url: "https://productspy.pro",
   company: "Chengdu Beiyanxinghe Technology Co., Ltd.",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@productspy.pro",
-  updated: "November 30, 2026",
+  updated: "December 6, 2026",
 };
