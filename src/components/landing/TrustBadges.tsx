@@ -1,5 +1,6 @@
 import { BadgeCheck, Lock, RotateCcw, ShieldCheck } from "lucide-react";
 import PaymentMarks from "@/components/billing/PaymentMarks";
+import PoweredByStripe from "@/components/billing/PoweredByStripe";
 import { LANDING_COPY, type Lang } from "@/content/landing-copy";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ export default function TrustBadges({ lang = "en", compact = false, className }:
           <ShieldCheck size={14} aria-hidden /> {t.label}
         </span>
         <PaymentMarks size="sm" />
+        <PoweredByStripe size="sm" />
         <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
           <RotateCcw size={12} className="text-emerald-400" aria-hidden /> {t.points[1]}
         </span>
@@ -43,7 +45,10 @@ export default function TrustBadges({ lang = "en", compact = false, className }:
         {/* Accepted methods */}
         <div className="lg:justify-self-center">
           <div className="text-zinc-500 text-[11px] font-semibold uppercase tracking-wider mb-2">{t.accepted}</div>
-          <PaymentMarks />
+          <div className="flex flex-wrap items-center gap-3">
+            <PaymentMarks />
+            <PoweredByStripe />
+          </div>
         </div>
 
         {/* Guarantees */}
