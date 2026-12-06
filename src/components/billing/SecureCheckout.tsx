@@ -1,5 +1,6 @@
 import { Lock, ShieldCheck } from "lucide-react";
 import PaymentMarks from "@/components/billing/PaymentMarks";
+import PoweredByStripe from "@/components/billing/PoweredByStripe";
 import { cn } from "@/lib/utils";
 
 /** Trust panel under the payment-provider toggle: what's accepted, who processes it, and that
@@ -17,6 +18,7 @@ export default function SecureCheckout({ provider, className }: { provider: "str
         </div>
       </div>
       <PaymentMarks size="sm" className="sm:ml-2" dim={(id) => (provider === "paypal") !== (id === "paypal")} />
+      {provider === "stripe" && <PoweredByStripe size="sm" />}
       <p className="text-zinc-500 text-[11px] sm:ml-auto sm:max-w-xs flex items-start gap-1.5">
         <ShieldCheck size={12} className="text-emerald-400 shrink-0 mt-px" aria-hidden />
         <span>
