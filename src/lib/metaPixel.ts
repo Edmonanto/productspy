@@ -37,11 +37,50 @@ export function loadPixel() {
   window.fbq("init", PIXEL_ID);
 }
 
-/** Send a standard event; does nothing without consent or a Pixel ID. */
-export function fbTrack(event: string, params?: Record<string, unknown>) {
+/** Send a standard event; does nothing without consent or a Pixel ID.
+ *  eventId matches the server's Conversions API event so Meta counts it once. */
+export function fbTrack(event: string, params?: Record<string, unknown>, eventId?: string) {
   try {
     if (!PIXEL_ID || readConsent() !== "granted") return;
     loadPixel();
-    window.fbq?.("track", event, params);
+    if (eventId) window.fbq?.("track", event, params ?? {}, { eventID: eventId });
+    else window.fbq?.("track", event, params);
   } catch { /* tracking must never break the page */ }
+}
+
+/* The ad click id (?fbclid=… on links from Facebook/Instagram ads), kept in this
+ * site's own storage for 7 days so the server can tell Meta which ad a signup
+ * came from. Not kept when the visitor declined the banner. */
+const FBC_KEY = "ps.fbc";
+const FBC_DAYS = 7;
+
+export function rememberAdClick() {
+  try {
+    if (readConsent() === "denied") { localStorage.removeItem(FBC_KEY); return; }
+    const id = new URLSearchParams(window.location.search).get("fbclid");
+    if (id && /^[A-Za-z0-9_-]{10,500}$/.test(id)) localStorage.setItem(FBC_KEY, `fb.1.${Date.now()}.${id}`);
+  } catch {}
+}
+
+export function adClickId(): string | undefined {
+  try {
+    if (readConsent() === "denied") return undefined;
+    const v = localStorage.getItem(FBC_KEY);
+    const t = Number(v?.split(".")[2]);
+    if (!v || !t || Date.now() - t > FBC_DAYS * 864e5) return undefined;
+    return v;
+  } catch { return undefined; }
+}
+
+/** Headers for the API call that first sees a new account (GET /users/me). */
+export function metaHeaders(): Record<string, string> {
+  const h: Record<string, string> = {};
+  if (readConsent() === "denied") h["X-PS-Consent"] = "denied";
+  const fbc = adClickId();
+  if (fbc) h["X-PS-Fbc"] = fbc;
+  return h;
+}
+
+export function newEventId(): string {
+  try { return crypto.randomUUID(); } catch { return `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 }

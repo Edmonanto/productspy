@@ -204,6 +204,15 @@ META_ACCESS_TOKEN = os.environ.get("META_ACCESS_TOKEN", "")
 META_GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v23.0")
 META_WEB_SCRAPER = os.environ.get("META_WEB_SCRAPER", "true").lower() == "true"
 
+# Meta Conversions API (app/meta_capi.py): the server reports Lead and
+# CompleteRegistration to the ad Pixel, so ads are measured even when the
+# visitor never answers the cookie banner. Off until META_CAPI_TOKEN is set
+# (Events Manager -> the Pixel -> Settings -> Conversions API -> Generate access token).
+META_PIXEL_ID = os.environ.get("META_PIXEL_ID", "1033479059060853")
+META_CAPI_TOKEN = os.environ.get("META_CAPI_TOKEN", "")
+# Optional: Events Manager "Test events" code, to see server events live while checking.
+META_CAPI_TEST_CODE = os.environ.get("META_CAPI_TEST_CODE", "")
+
 # Residential proxy for the scrapers. TikTok results depend on the visitor's
 # country, so PROXY_URL_<MARKET> (e.g. PROXY_URL_AE) overrides this per market.
 PROXY_URL = os.environ.get("PROXY_URL", "")
