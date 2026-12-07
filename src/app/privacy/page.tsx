@@ -54,15 +54,21 @@ export default function PrivacyPage() {
           We use only what the service needs: a sign-in cookie to keep you logged in and your browser&apos;s local
           storage to remember your selected market. To see how well our pages work, we count visits to the home page
           and clicks on its sign-up buttons without any cookie, identifier or IP address — only the page language
-          and which button was clicked.
+          and which button was clicked (sign-up clicks may also be reported to Meta, as described below).
         </p>
         <p>
           Optional advertising cookie: only if you click &ldquo;Accept&rdquo; on our cookie banner, we load the
           Meta (Facebook) Pixel. It tells Meta that you visited our pages, clicked a sign-up button or created an
           account, so we can measure which of our Facebook and Instagram ads work and show them to people likely to be
-          interested. Meta processes this data under its own privacy policy. If you click &ldquo;Decline&rdquo;, the
-          Pixel is never loaded. To change your choice, clear this site&apos;s data in your browser and the banner
-          will ask again.
+          interested. Meta processes this data under its own privacy policy.
+        </p>
+        <p>
+          Unless you click &ldquo;Decline&rdquo;, our server also tells Meta directly when you click a sign-up button
+          or create an account (Meta&apos;s Conversions API), so we can tell which ads lead to sign-ups. It sends the
+          event, your IP address and browser type, the Facebook ad click id if you arrived from one of our ads (kept in
+          this site&apos;s local storage for 7 days), and, for a new account, your email address and account id in
+          scrambled (hashed) form. If you click &ldquo;Decline&rdquo;, the Pixel is never loaded and none of this is
+          sent. To change your choice, clear this site&apos;s data in your browser and the banner will ask again.
         </p>
       </section>
       <section>

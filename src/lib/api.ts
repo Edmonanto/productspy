@@ -1,4 +1,5 @@
 import type { CriterionKey } from "@/lib/utils";
+import { metaHeaders } from "@/lib/metaPixel";
 /**
  * API client — thin wrapper around fetch with auth headers.
  */
@@ -116,7 +117,7 @@ export interface Me {
 }
 
 export const usersApi = {
-  me: () => api.get<Me>("/users/me"),
+  me: () => request<Me>("/users/me", { headers: metaHeaders() }),
 };
 
 // ---- Daily Winners ----

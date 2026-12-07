@@ -13,9 +13,9 @@ import time
 from collections import defaultdict
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 
-from .. import config, funnel
+from .. import config, funnel, meta_capi
 from ..auth import CurrentUser, current_user
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -47,7 +47,7 @@ def _allow(ip: str) -> bool:
 
 
 @router.post("", status_code=status.HTTP_204_NO_CONTENT)
-async def post_event(request: Request) -> Response:
+async def post_event(request: Request, background: BackgroundTasks) -> Response:
     raw = await request.body()
     try:
         body = json.loads(raw[:2000] or b"{}")
@@ -59,6 +59,18 @@ async def post_event(request: Request) -> Response:
         source = body.get("source")
         await funnel.record(body["event"], lang=body.get("lang"),
                             source=source if isinstance(source, str) else None)
+        # Sign-up clicks also go to Meta as a Lead (same event_id as the browser
+        # Pixel's, so it counts once), unless the visitor declined the banner.
+        event_id = body.get("event_id")
+        if (body["event"] == "signup_click" and meta_capi.enabled() and body.get("consent") != "denied"
+                and isinstance(event_id, str) and event_id):
+            background.add_task(meta_capi.send, meta_capi.build_event(
+                "Lead", event_id=event_id, ip=meta_capi.client_ip(request),
+                user_agent=request.headers.get("user-agent"),
+                url=body.get("url") if isinstance(body.get("url"), str) else None,
+                fbc=meta_capi.clean_fbc(body.get("fbc")),
+                custom={"content_name": source if isinstance(source, str) else "signup"},
+            ))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

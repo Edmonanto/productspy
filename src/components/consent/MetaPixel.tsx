@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { PIXEL_ID, fbTrack, readConsent, writeConsent, type Consent } from "@/lib/metaPixel";
+import { PIXEL_ID, fbTrack, readConsent, rememberAdClick, writeConsent, type Consent } from "@/lib/metaPixel";
 
 const COPY = {
   en: {
@@ -26,7 +26,7 @@ export default function MetaPixel() {
   const [consent, setConsent] = useState<Consent>("denied");
 
   useEffect(() => {
-    const sync = () => setConsent(readConsent());
+    const sync = () => { setConsent(readConsent()); rememberAdClick(); };
     sync();
     window.addEventListener("ps-consent", sync);
     return () => window.removeEventListener("ps-consent", sync);
@@ -44,7 +44,7 @@ export default function MetaPixel() {
       if (localStorage.getItem(key)) return;
       localStorage.setItem(key, "1");
     } catch { return; }
-    fbTrack("CompleteRegistration", { content_name: "free_trial" });
+    fbTrack("CompleteRegistration", { content_name: "free_trial" }, `reg_${user.id}`);
   }, [user, consent]);
 
   if (!PIXEL_ID || consent !== null) return null;
