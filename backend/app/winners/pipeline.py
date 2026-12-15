@@ -18,7 +18,7 @@ from . import photos, store
 from .collectors import Collector, active_collectors
 from .enrich import fetch_selling_price, fetch_supplier_cost
 from .angles import angles_step
-from .trends import trends_step
+from .trends import saved_for_scoring, trends_step
 from .extract import cluster_keys, guess_products_detailed
 from .filters import is_catalog_template, non_product_advertiser, non_product_reason, too_vague
 from .markets import get_market
@@ -324,17 +324,28 @@ async def score_step(market_code: str, day: date, stats: dict, errors: list | No
     products = {pid: v for pid, v in products.items() if v[1]}
     stats["template_ads_removed"] = sum(len(v) for v in template_ads.values())
     history = await store.paid_ads_history(market_code, list(products), day)
+    # Saved Google search interest counts from the first pass: the repick cooldown
+    # (scoring.STILL_WINNING_SCORE) is decided on this score, and a product it
+    # excludes never reaches trends_step below. Scored without its search points,
+    # a 73 looked like a 69 and left the list.
+    searches: dict = {}
+    for pid, (prod, _) in products.items():
+        saved = saved_for_scoring(prod, market_code, day)
+        if saved:
+            searches[pid] = saved
+    stats["trends_saved_used"] = len(searches)
     results: dict = {}
     for pid, (prod, ads) in products.items():
-        results[pid] = (score(_signals(prod, ads, day, now, picked.get(pid), history.get(pid))), ads)
+        results[pid] = (score(_signals(prod, ads, day, now, picked.get(pid), history.get(pid),
+                                       searches.get(pid))), ads)
 
-    # Google search interest for the strongest candidates, then rescore them with it.
-    searches: dict = {}
+    # Fetch or refresh it for the strongest candidates, then rescore them with it.
     try:
         ranked = sorted((pid for pid, (r, _) in results.items() if not r.excluded),
                         key=lambda pid: results[pid][0].total, reverse=True)
-        searches = await trends_step(market_code, ranked, products, day, stats)
-        for pid, data in searches.items():
+        fresh = await trends_step(market_code, ranked, products, day, stats)
+        searches.update(fresh)
+        for pid, data in fresh.items():
             prod, ads = products[pid]
             results[pid] = (score(_signals(prod, ads, day, now, picked.get(pid), history.get(pid), data)), ads)
     except Exception as exc:

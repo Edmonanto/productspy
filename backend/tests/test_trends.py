@@ -280,3 +280,98 @@ async def test_apify_keeps_partial_results_of_a_stopped_run(monkeypatch):
     assert await apify.run_actor_async("x~y", {}, max_wait=60) == []
     assert await apify.run_actor_async("x~y", {}, max_wait=60, keep_partial=True) == [{"searchTerm": "done-before-stop"}]
     assert any(u.endswith("/actor-runs/run9/abort") for u in posts)
+
+
+# ── saved search interest counts before the repick cooldown ─────────────────
+def test_saved_for_scoring_ignores_missing_old_or_broken_data():
+    def prod(at):
+        return {"attributes": {"trends": {"UK": {"at": at, "status": "stable", "level": 36}}}}
+    assert trends.saved_for_scoring(prod("2026-10-21"), "UK", TODAY)["level"] == 36   # past the TTL, still counts
+    assert trends.saved_for_scoring(prod("2026-10-14"), "UK", TODAY)                  # 14 days: last day
+    assert trends.saved_for_scoring(prod("2026-10-13"), "UK", TODAY) is None
+    assert trends.saved_for_scoring(prod("not a date"), "UK", TODAY) is None
+    assert trends.saved_for_scoring(prod("2026-10-27"), "FR", TODAY) is None          # other market's data
+    assert trends.saved_for_scoring({"attributes": None}, "UK", TODAY) is None
+
+
+async def _run_score_step(monkeypatch, saved, fresh=None):
+    """score_step for one product picked 3 days ago (the UK Travel Charger case)."""
+    from app.winners import photos, pipeline, store
+    now = datetime.now(timezone.utc)
+    day = now.date()
+    attrs = {"physical": True, "wow": 6, "problem": 7, "demo3s": True, "upsell": 4, "brandable": 6,
+             "ip_risk": "none", "fragile_heavy": False, "seasonal": False}
+    if saved:
+        age, data = saved
+        attrs["trends"] = {"UK": {"at": (day - timedelta(days=age)).isoformat(), "term": "travel charger",
+                                  "geo": "GB", "growth": 1.0, **data}}
+    prod = {"id": "p", "title": "Travel Charger", "category": None, "price_usd": None, "cost_usd": 2.16,
+            "cost_estimated": False, "image_url": "x", "product_url": None, "attributes": attrs}
+    ad = AdRecord(platform="tiktok_organic", external_id="v1", market="UK", advertiser_id="c1",
+                  views=3_500_000, likes=70_000, started_at=now - timedelta(days=9), last_seen_at=now)
+    out: dict = {"asked": []}
+
+    async def none(*a, **k):
+        return None
+
+    async def empty(*a, **k):
+        return {}
+
+    async def products(m):
+        return {"p": (prod, [ad])}
+
+    async def picks(m, d):
+        return {"p": day - timedelta(days=3)}
+
+    async def step(market, ranked, products, today, stats, limit=None):
+        out["asked"].append(list(ranked))
+        return {"p": fresh} if fresh and "p" in ranked else {}
+
+    async def save_score(pid, market, d, res):
+        out["res"] = res
+        return "s"
+
+    async def save_winners(market, d, chosen, ids):
+        out["picked"] = [pid for pid, *_ in chosen]
+
+    async def photo(*a, **k):
+        return True
+
+    async def refreshed(*a, **k):
+        return 0
+    for name, fn in {"market_products_with_ads": products, "last_picks": picks, "paid_ads_history": empty,
+                     "claimed_ads": empty, "save_score": save_score, "save_winners": save_winners,
+                     "record_ad_signal": none}.items():
+        monkeypatch.setattr(store, name, fn)
+    monkeypatch.setattr(photos, "ensure_photo", photo)
+    monkeypatch.setattr(pipeline, "refresh_expired_covers", refreshed)
+    monkeypatch.setattr(pipeline, "trends_step", step)
+    monkeypatch.setattr(pipeline, "verify_step", empty)
+    monkeypatch.setattr(pipeline, "angles_step", none)
+    monkeypatch.setattr(pipeline, "llm_available", lambda: False)
+    await pipeline.score_step("UK", day, {}, [])
+    return out
+
+
+async def test_cooldown_is_decided_with_saved_search_points(monkeypatch):
+    without = await _run_score_step(monkeypatch, None)
+    assert without["res"].total < 70 and without["picked"] == []
+    assert without["res"].excluded.startswith("already picked")
+
+    out = await _run_score_step(monkeypatch, (7, {"status": "stable", "level": 36}))
+    assert out["res"].total >= 70 and out["res"].excluded is None
+    assert out["res"].signals["still_winning"] is True
+    assert out["picked"] == ["p"]
+    assert out["asked"][0] == ["p"]          # so its week-old data gets refreshed
+
+
+async def test_too_old_search_data_does_not_rescue_a_product(monkeypatch):
+    out = await _run_score_step(monkeypatch, (15, {"status": "stable", "level": 36}))
+    assert out["picked"] == [] and out["res"].signals["search_status"] is None
+
+
+async def test_refreshed_search_data_replaces_the_saved_one(monkeypatch):
+    fresh = {"status": "falling", "growth": 0.5, "level": 5, "term": "travel charger", "geo": "GB"}
+    out = await _run_score_step(monkeypatch, (7, {"status": "stable", "level": 36}), fresh)
+    assert out["res"].signals["search_status"] == "falling"
+    assert out["res"].total < 70 and out["picked"] == []

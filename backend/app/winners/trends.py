@@ -34,6 +34,9 @@ from .markets import get_market
 log = logging.getLogger("winners.trends")
 
 TRENDS_TTL_DAYS = 7
+# Saved data older than the TTL is refreshed when the product is a top candidate.
+# Until then it still counts in the score up to this age, then it is ignored.
+TRENDS_MAX_AGE_DAYS = 14
 TRENDS_CANDIDATES = config.APIFY_TRENDS_MAX
 GEO = {"UK": "GB", "EU": ""}
 LANG_NAME = {"fr": "French", "de": "German", "ar": "Arabic"}
@@ -141,6 +144,18 @@ def _attrs(prod: Any) -> dict:
 
 def cached_for(prod: Any, market: str) -> Optional[dict]:
     return (_attrs(prod).get("trends") or {}).get(market)
+
+
+def saved_for_scoring(prod: Any, market: str, today: date) -> Optional[dict]:
+    """Saved search interest recent enough to score with (no fetch, no cost)."""
+    c = cached_for(prod, market)
+    if not c:
+        return None
+    try:
+        age = (today - date.fromisoformat(str(c.get("at")))).days
+    except ValueError:
+        return None
+    return c if age <= TRENDS_MAX_AGE_DAYS else None
 
 
 # ── search terms ────────────────────────────────────────────────────────────
