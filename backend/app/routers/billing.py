@@ -4,6 +4,7 @@ Subscription state is written **only** from a verified webhook. The browser's
 return from a checkout URL is never treated as proof of payment — anyone can
 navigate to the success URL.
 """
+import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import Any
@@ -213,6 +214,9 @@ async def stripe_webhook(request: Request) -> dict[str, str]:
     payload = await request.body()
     signature = request.headers.get("stripe-signature", "")
     event = stripe_provider.verify_webhook(payload, signature)
+
+    if await asyncio.to_thread(stripe_provider.other_app, event):
+        return {"status": "ignored"}  # another product on the same Stripe account
 
     event_id, event_type = event.get("id", ""), event.get("type", "")
     if not await repository.claim_billing_event("stripe", event_id, event_type):

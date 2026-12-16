@@ -193,6 +193,29 @@ def verify_webhook(payload: bytes, signature: str) -> dict[str, Any]:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Invalid signature")
 
 
+def other_app(event: dict[str, Any]) -> str | None:
+    """The other product this event belongs to, or None when it is ours.
+
+    Several products share this Stripe account. The others put their name in
+    metadata["app"]; ProductSpy objects carry no such key.
+    """
+    obj = (event.get("data") or {}).get("object") or {}
+    parent = (obj.get("parent") or {}).get("subscription_details") or {}
+    for meta in (obj.get("metadata"), (obj.get("subscription_details") or {}).get("metadata"),
+                 parent.get("metadata")):
+        if (meta or {}).get("app"):
+            return meta["app"]
+    if event.get("type") == "charge.refunded" and obj.get("customer"):
+        # A charge doesn't carry the subscription's metadata, so look it up.
+        # Each product creates its own Stripe customers.
+        try:
+            subs = _client().Subscription.list(customer=obj["customer"], status="all", limit=10).data
+            return next((m["app"] for m in (x.get("metadata") or {} for x in subs) if m.get("app")), None)
+        except Exception:
+            log.exception("stripe: could not check which product refund %s belongs to", obj.get("id"))
+    return None
+
+
 def parse_event(event: dict[str, Any]) -> dict[str, Any] | None:
     """Map a Stripe event to the fields we store, or None to ignore it."""
     event_type = event.get("type", "")

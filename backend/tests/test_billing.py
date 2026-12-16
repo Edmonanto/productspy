@@ -294,3 +294,42 @@ def test_paypal_partner_plan_maps_to_its_tier(monkeypatch):
             "resource": {"id": "I-1", "plan_id": plan_id, "custom_id": "u1"},
         })
         assert parsed["plan"] == "pro" and parsed["status"] == "active"
+
+
+# ── other products on the same Stripe account ───────────────────────────────
+def _event(etype, **obj):
+    return {"id": "evt_other", "type": etype, "data": {"object": obj}}
+
+
+@pytest.mark.parametrize("event", [
+    _event("checkout.session.completed", metadata={"app": "leadsbyniche"}, customer="cus_o"),
+    _event("customer.subscription.updated", metadata={"app": "leadsbyniche"}, status="active"),
+    _event("invoice.paid", subscription_details={"metadata": {"app": "leadsbyniche"}}, amount_paid=1900),
+    _event("invoice.paid", parent={"subscription_details": {"metadata": {"app": "leadsbyniche"}}}, amount_paid=1900),
+])
+def test_other_products_events_are_ignored(client, monkeypatch, event):
+    monkeypatch.setattr(stripe_provider, "verify_webhook", lambda p, s: event)
+
+    async def claim(*args):
+        raise AssertionError("must not reach ProductSpy's billing")
+
+    monkeypatch.setattr(repository, "claim_billing_event", claim)
+    assert client.post("/api/v1/billing/webhook/stripe", json={}).json() == {"status": "ignored"}
+
+
+def test_refund_is_matched_to_its_product_by_customer(monkeypatch):
+    from types import SimpleNamespace as NS
+    subs = {"cus_o": [{"metadata": {"app": "leadsbyniche"}}], "cus_1": [{"metadata": {"user_id": USER.id}}]}
+    fake = NS(Subscription=NS(list=lambda customer, **kw: NS(data=subs[customer])))
+    monkeypatch.setattr(stripe_provider, "_client", lambda: fake)
+    assert stripe_provider.other_app(_event("charge.refunded", id="ch_1", customer="cus_o")) == "leadsbyniche"
+    assert stripe_provider.other_app(_event("charge.refunded", id="ch_2", customer="cus_1")) is None
+    # Stripe can't be asked: keep the refund rather than lose one of ours.
+    assert stripe_provider.other_app(_event("charge.refunded", id="ch_3", customer="cus_gone")) is None
+
+
+def test_our_own_events_are_kept():
+    for e in (_event("invoice.paid", subscription_details={"metadata": {"user_id": USER.id, "plan": "pro"}}),
+              _event("invoice.paid", subscription_details=None, parent=None, metadata=None),
+              _event("charge.refunded", customer=None)):
+        assert stripe_provider.other_app(e) is None
