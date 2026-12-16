@@ -4,7 +4,7 @@
 export const SITE = {
   name: "ProductSpy Pro",
   url: "https://productspy.pro",
-  company: "Chengdu Beiyanxinghe Technology Co., Ltd.",
+  company: "Edmond Monga Wa Kwinga",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@productspy.pro",
-  updated: "December 7, 2026",
+  updated: "December 17, 2026",
 };
