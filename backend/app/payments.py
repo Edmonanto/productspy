@@ -133,9 +133,13 @@ async def backfill_stripe(limit: int = 300) -> int:
     from .billing import stripe_provider
     stripe = stripe_provider._client()
 
+    def ours(etype: str, obj) -> bool:  # other products share this Stripe account
+        return not stripe_provider.other_app({"type": etype, "data": {"object": obj}})
+
     def pull() -> tuple[list, list]:
-        inv = list(stripe.Invoice.list(status="paid", limit=100).auto_paging_iter())[:limit]
-        ch = [c for c in stripe.Charge.list(limit=100).auto_paging_iter() if c.get("amount_refunded")][:limit]
+        inv = [i for i in stripe.Invoice.list(status="paid", limit=100).auto_paging_iter() if ours("invoice.paid", i)][:limit]
+        ch = [c for c in stripe.Charge.list(limit=100).auto_paging_iter()
+              if c.get("amount_refunded") and ours("charge.refunded", c)][:limit]
         return inv, ch
 
     invoices, charges = await asyncio.to_thread(pull)
